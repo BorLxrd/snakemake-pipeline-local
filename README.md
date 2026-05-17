@@ -1,30 +1,34 @@
 # Variant Calling Pipeline
 
-Биоинформатический пайплайн для поиска генетических вариантов (SNP/INDEL) с использованием Snakemake.
+Биоинформатический пайплайн для поиска генетических вариантов (SNP/INDEL).
 
-## Использование
+## Структура
 
-### Docker (рекомендуется)
+- **Dockerfile** - устанавливает все инструменты (bcftools 1.23.1, htslib 1.23.1, bwa, samtools, fastp, snakemake)
+- **Snakefile** - описывает пайплайн
+- **config.yaml** - конфигурация путей
 
+## Запуск
+
+### 1. Собрать Docker образ
 ```bash
-# Собрать образ
 docker build -t variant-calling .
-
-# Запустить пайплайн
-docker run --rm -v "$(pwd)/data":/data variant-calling \
-  --ref GCF_000005845.2_ASM584v2_genomic.fna.gz \
-  --gff GCF_000005845.2_ASM584v2_genomic.gff.gz \
-  --reads1 amp_res_1.fastq.gz \
-  --reads2 amp_res_2.fastq.gz
 ```
 
-### Опциональные параметры
+### 2. Запустить пайплайн через Snakemake
+```bash
+docker run --rm -v "$(pwd)/data":/data variant-calling \
+  snakemake --cores 2 result.tsv
+```
 
-| Параметр | По умолчанию | Описание |
-|----------|--------------|----------|
-| `--ploidy` | 1 | Плоидность |
-| `--qual` | нет | Минимальный QUAL для фильтрации |
-| `--depth` | нет | Минимальная глубина для фильтрации |
+## Команды Snakemake
+
+| Команда | Описание |
+|---------|----------|
+| `snakemake --cores 2 result.tsv` | Запустить полный пайплайн |
+| `snakemake -n` | Dry run (посмотреть план) |
+| `snakemake -c 4 aligned_sorted.bam` | Собрать только конкретный файл |
+| `snakemake --delete-all-output` | Очистить результаты |
 
 ## Конфигурация
 
@@ -36,18 +40,35 @@ gff: "data/GCF_000005845.2_ASM584v2_genomic.gff.gz"
 reads1: "data/amp_res_1.fastq.gz"
 reads2: "data/amp_res_2.fastq.gz"
 ploidy: 1
+qual_filter: ""      # Опционально
+depth_filter: ""    # Опционально
 ```
 
 ## Выходные файлы
 
-| Файл | Описание |
-|------|----------|
-| `result.tsv` | Финальные варианты с аннотациями |
-| `annotated.vcf` | VCF с BCSQ аннотациями |
-| `aligned_sorted.bam` | Выровненные риды |
-| `qc/fastp.json` | QC отчет |
+```
+data/
+├── result.tsv              # Финальные варианты с аннотациями
+├── annotated.vcf          # VCF с BCSQ аннотациями
+├── aligned_sorted.bam      # Выровненные риды
+├── aligned_sorted.bam.bai # Индекс BAM
+├── raw_variants.vcf        # raw варианты
+└── qc/
+    ├── fastp.json
+    └── fastp.html
+```
+
+## Требования
+
+- Docker
+- Linux (протестировано на Ubuntu 22.04)
 
 ## Тестирование
 
-- **Платформа**: Linux (Ubuntu 22.04) + Docker
-- **Тестовые данные**: E.coli K-12 MG1655 (GCF_000005845.2)
+```bash
+# Dry run
+docker run --rm -v "$(pwd)/data":/data variant-calling snakemake -n
+
+# Запуск
+docker run --rm -v "$(pwd)/data":/data variant-calling snakemake --cores 2 result.tsv
+```

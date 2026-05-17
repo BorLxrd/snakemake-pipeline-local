@@ -1,8 +1,6 @@
 # ────────────────────────────────────────────────────────────
 # Docker image: annotated-variant-calling pipeline
-# Input  : reference genome (FASTA), annotation (GFF),
-#          paired-end reads (FASTQ ×2)
-# Output : annotated VCF (bcftools csq)
+# Tools: bcftools 1.23.1, htslib 1.23.1, bwa, samtools, fastp, snakemake
 # ────────────────────────────────────────────────────────────
 FROM ubuntu:24.04
 
@@ -20,6 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libssl-dev \
         ca-certificates \
         python3 \
+        python3-pip \
         wget \
         curl \
         git \
@@ -80,16 +79,17 @@ ENV PATH=/opt/bwa-${BWA_VERSION}:$PATH
 RUN curl -fSL -o /usr/local/bin/fastp http://opengene.org/fastp/fastp \
     && chmod +x /usr/local/bin/fastp
 
-# ── 3. Helper script: gff_fix.py (used by the pipeline) ────
-#    A minimal implementation that handles common GFF issues
-#    (e.g., ensuring chromosome names match the FASTA).
+# --- snakemake -----------------------------------------------
+RUN pip3 install snakemake==7.32.4
+
+# ── 3. Helper script: gff_fix.py ────────────────────────────
 RUN mkdir -p /opt/helpers
 COPY gff_fix.py /opt/helpers/gff_fix.py
 
-# ── 4. Working directory for pipeline I/O ──────────────────
+# ── 4. Working directory ─────────────────────────────────────
 WORKDIR /data
 
-# ── 5. Entrypoint script ───────────────────────────────────
-COPY run_pipeline.sh /usr/local/bin/run_pipeline.sh
-RUN chmod +x /usr/local/bin/run_pipeline.sh
-ENTRYPOINT ["run_pipeline.sh"]
+# ── 5. Entrypoint: allow running snakemake directly ─────────
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+ENTRYPOINT ["entrypoint.sh"]
