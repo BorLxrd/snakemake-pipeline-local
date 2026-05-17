@@ -1,0 +1,13 @@
+name: variant-calling
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - snakemake>=7.0
+  - bwa>=0.7.17
+  - samtools>=1.13
+  - fastp>=0.20.1
+  - bcftools>=1.13
+  - htslib>=1.13
+  - python>=3.8

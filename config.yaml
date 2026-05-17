@@ -1,0 +1,10 @@
+ref: "data/GCF_000005845.2_ASM584v2_genomic.fna.gz"
+gff: "data/GCF_000005845.2_ASM584v2_genomic.gff.gz"
+reads1: "data/amp_res_1.fastq.gz"
+reads2: "data/amp_res_2.fastq.gz"
+ploidy: 1
+qual_filter: ""
+depth_filter: ""
+
+samples:
+  - sample
