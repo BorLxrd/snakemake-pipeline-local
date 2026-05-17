@@ -3,8 +3,6 @@ configfile: "config.yaml"
 import os
 import re
 
-BCFTOOLS = os.environ.get("BCFTOOLS", "bcftools")
-
 REF = config["ref"]
 GFF = config["gff"]
 R1 = config["reads1"]
@@ -119,8 +117,8 @@ rule call_variants:
     output:
         "raw_variants.vcf"
     shell:
-        "{BCFTOOLS} mpileup -f {input.ref} -Ou {input.bam} | "
-        "{BCFTOOLS} call --ploidy {PLOIDY} -mv -Ov -o {output}"
+        "/tmp/bcftools-1.23.1/bin/bcftools mpileup -f {input.ref} -Ou {input.bam} | "
+        "/tmp/bcftools-1.23.1/bin/bcftools call --ploidy {PLOIDY} -mv -Ov -o {output}"
 
 rule annotate_variants:
     input:
@@ -130,7 +128,7 @@ rule annotate_variants:
     output:
         "annotated.vcf"
     shell:
-        "{BCFTOOLS} csq -l -pm -f {input.ref} -g {input.gff} {input.vcf} -Ov -o {output}"
+        "/tmp/bcftools-1.23.1/bin/bcftools csq -l -pm -f {input.ref} -g {input.gff} {input.vcf} -Ov -o {output}"
 
 rule export_tsv:
     input:
@@ -138,7 +136,7 @@ rule export_tsv:
     output:
         "result.tsv"
     shell:
-        "{BCFTOOLS} query -f '%CHROM\\t%POS\\t%BCSQ\\n' {input} > {output}"
+        "/tmp/bcftools-1.23.1/bin/bcftools query -f '%CHROM\\t%POS\\t%BCSQ\\n' {input} > {output}"
 
 rule filter_variants:
     input:
@@ -154,5 +152,5 @@ rule filter_variants:
         if DEPTH_FILTER:
             filters.append(f"DP>{DEPTH_FILTER}")
         filter_expr = " && ".join(filters) if filters else "DP>0"
-        subprocess.run(f"{BCFTOOLS} view -i '{filter_expr}' -Ov -o {output.vcf} {input}", shell=True)
-        subprocess.run(f"{BCFTOOLS} query -f '%CHROM\\t%POS\\t%BCSQ\\n' {output.vcf} > {output.tsv}", shell=True)
+        subprocess.run(f"/tmp/bcftools-1.23.1/bin/bcftools view -i '{filter_expr}' -Ov -o {output.vcf} {input}", shell=True)
+        subprocess.run(f"/tmp/bcftools-1.23.1/bin/bcftools query -f '%CHROM\\t%POS\\t%BCSQ\\n' {output.vcf} > {output.tsv}", shell=True)

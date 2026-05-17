@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.gz
+*.fasta
+*.fna
+*.gff
+*.fastq
+*.fq
+*.vcf
+*.bam
+*.bam.bai
+*.tsv
+*.html
+*.json
+data/
